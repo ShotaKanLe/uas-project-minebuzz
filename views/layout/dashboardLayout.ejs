@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minebuzz Admin Dashboard</title>
+    <link rel="stylesheet" href="/css/output.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    />
+    <style>
+      /* Sidebar transition & style */
+      .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        background: #0c0c0c;
+        border-right: 1px solid #2a2a2a;
+        box-shadow: 0 0 15px #000;
+        position: fixed;
+        left: 0;
+        top: 0;
+        transition: all 0.3s ease;
+      }
+
+      .sidebar a {
+        display: block;
+        padding: 12px 20px;
+        color: #ccc;
+        font-weight: 500;
+        border-left: 4px solid transparent;
+        transition: 0.3s;
+      }
+
+      .sidebar a:hover,
+      .sidebar a.active {
+        background: #111;
+        color: #facc15;
+        border-left: 4px solid #facc15;
+      }
+
+      .main-content {
+        margin-left: 250px;
+        padding: 20px;
+        background: #0b0b0b;
+        color: white;
+        min-height: 100vh;
+      }
+
+      .table-container {
+        background: #151515;
+        border-radius: 1rem;
+        border: 1px solid #2a2a2a;
+        box-shadow: 0 0 15px #111;
+        overflow-x: auto;
+      }
+
+      th {
+        background: #101010;
+        color: #facc15;
+        font-weight: 600;
+        text-align: left;
+      }
+
+      tr:hover {
+        background: #111111;
+      }
+
+      /* Modal background */
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(10, 10, 10, 0.85);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 50;
+      }
+
+      .modal-content {
+        background: #151515;
+        padding: 25px;
+        border-radius: 1rem;
+        border: 1px solid #333;
+        width: 95%;
+        max-width: 500px;
+        box-shadow: 0 0 20px #facc15;
+      }
+
+      .modal-content-green {
+        background: #151515;
+        padding: 25px;
+        border-radius: 1rem;
+        border: 1px solid #333;
+        width: 95%;
+        max-width: 500px;
+        box-shadow: 0 0 20px #00ff75;
+        -ms-overflow-style: none; /* IE dan Edge */
+        scrollbar-width: none; /* Firefox */
+      }
+
+      .modal-content-green::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+      }
+
+      .modal-content-yellow {
+        background: #151515;
+        padding: 25px;
+        border-radius: 1rem;
+        border: 1px solid #333;
+        width: 95%;
+        max-width: 500px;
+        box-shadow: 0 0 20px #facc15;
+        -ms-overflow-style: none; /* IE dan Edge */
+        scrollbar-width: none; /* Firefox */
+      }
+
+      .modal-content-yellow::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+      }
+
+      .modal-content-red {
+        background: #151515;
+        padding: 25px;
+        border-radius: 1rem;
+        border: 1px solid #333;
+        width: 95%;
+        max-width: 500px;
+        box-shadow: 0 0 20px #ff4e4e;
+        -ms-overflow-style: none; /* IE dan Edge */
+        scrollbar-width: none; /* Firefox */
+      }
+
+      .modal-content-red::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+      }
+
+      .dropzone {
+        border: 2px dashed #555;
+        border-radius: 1rem;
+        text-align: center;
+        padding: 25px;
+        color: #888;
+        transition: 0.3s;
+      }
+
+      .dropzone.dragover {
+        border-color: #00ff75;
+        color: #00ff75;
+        box-shadow: 0 0 15px #00ff75;
+      }
+
+      input,
+      select,
+      textarea {
+        background: #0f0f0f;
+        border: 1px solid #2a2a2a;
+        color: #fff;
+        padding: 10px;
+        border-radius: 0.5rem;
+        width: 100%;
+        outline: none;
+        scrollbar-width: none; /* Firefox */
+        -ms-overflow-style: none; /* IE dan Edge */
+      }
+
+      textarea::-webkit-scrollbar {
+        width: 0px;
+        background: transparent; /* Hilangkan background putih scrollbar */
+      }
+
+      input:focus,
+      textarea:focus,
+      select:focus {
+        border-color: #facc15;
+        box-shadow: 0 0 10px #facc15;
+      }
+    </style>
+  </head>
+
+  <body class="font-poppins bg-[#0b0b0b]">
+    <!-- Sidebar -->
+    <%- include('../layout/dashboardSidebar') %>
+
+    <div class="main-content">
+      <!-- Navbar -->
+      <%- include('../layout/dashboardNavbar') %>
+
+      <!-- Main Area -->
+      <%- body %>
+    </div>
+
+    <!-- Profile -->
+    <%- include('../layout/dashboardProfile') %>
+  </body>
+</html>

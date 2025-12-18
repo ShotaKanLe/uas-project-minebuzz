@@ -1,0 +1,240 @@
+<!-- ======================= MODAL: PROFILE ======================= -->
+<div
+  class="modal hidden fixed inset-0 bg-black bg-opacity-70 justify-center items-center z-50"
+  id="profileModal"
+>
+  <div
+    class="modal-content-yellow bg-[#1b1b1b] text-gray-200 rounded-2xl shadow-[0_0_20px_#facc15] w-full max-w-sm p-6 relative border border-[#facc15]"
+  >
+    <button
+      onclick="closeModal('profileModal')"
+      class="absolute top-3 right-3 text-gray-400 hover:text-[#facc15] transition text-xl"
+    >
+      ✕
+    </button>
+
+    <!-- Profile Header -->
+    <div class="text-center mb-5">
+      <div class="relative inline-block">
+        <img
+          src="/uploads/users/<%= dataUser.img %>"
+          class="w-20 h-20 rounded-full border-3 border-[#facc15] shadow-lg object-cover"
+          alt="Profile"
+        />
+        <div
+          class="absolute bottom-0 right-0 w-5 h-5 bg-green-500 border-2 border-[#1b1b1b] rounded-full"
+        ></div>
+      </div>
+      <h3 class="text-xl text-[#facc15] font-bold mt-3">
+        <%= dataUser.nickname %>
+      </h3>
+    </div>
+
+    <!-- Profile Info -->
+    <div class="space-y-2 mb-5">
+      <div class="items-center text-center">
+        <i class="fas fa-envelope text-[#facc15] text-sm"></i>
+        <span class="text-gray-300 text-xs truncate"
+          ><%= dataUser.email %></span
+        >
+      </div>
+      <div class="items-center text-center">
+        <i class="fas fa-cube text-[#facc15] text-sm"></i>
+        <span class="text-gray-300 text-xs font-mono truncate"
+          ><%= dataUser.mcUUID %></span
+        >
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-center mt-4 gap-2">
+      <button
+        onclick="openEditProfile()"
+        class="bg-[#facc15] hover:bg-[#f2b300] w-36 h-10 rounded-lg text-black font-semibold transition shadow-[0_0_10px_#facc1550] flex items-center justify-center"
+        title="Edit Profile"
+      >
+        Edit Profile
+      </button>
+      <form action="/auth/logout" class="inline-block">
+        <button
+          type="submit"
+          class="bg-red-600 hover:bg-red-700 w-32 h-10 rounded-lg text-white font-semibold transition flex items-center justify-center"
+          title="Logout"
+        >
+          Logout
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= MODAL: EDIT PROFILE ======================= -->
+<div
+  class="modal hidden fixed inset-0 bg-black bg-opacity-70 justify-center items-center z-50"
+  id="editProfileModal"
+>
+  <div
+    class="modal-content-yellow bg-[#1b1b1b] text-gray-200 rounded-2xl shadow-[0_0_20px_#facc15] w-full max-w-2xl p-8 relative border border-[#facc15] overflow-y-auto max-h-[90vh]"
+  >
+    <div
+      class="flex justify-between items-center mb-6 border-b border-[#333] pb-3"
+    >
+      <h3 class="text-2xl font-semibold text-[#facc15]">Edit Profile</h3>
+      <button
+        onclick="closeModal('editProfileModal')"
+        class="text-gray-400 hover:text-[#facc15] transition"
+      >
+        ✕
+      </button>
+    </div>
+
+    <form
+      id="editProfileForm"
+      class="space-y-6"
+      method="post"
+      action="/profile/update/<%= dataUser.userId %>"
+      enctype="multipart/form-data"
+    >
+      <input type="hidden" name="userId" value="<%= dataUser.userId %>" />
+      <!-- Profile Image Section -->
+      <div class="text-center">
+        <div class="relative inline-block mb-4">
+          <img
+            id="currentProfileImg"
+            src="/uploads/users/<%= dataUser.img %>"
+            class="w-32 h-32 rounded-full border-4 border-[#facc15] shadow-lg object-cover"
+            alt="Current Profile"
+          />
+        </div>
+        <label class="block font-semibold text-gray-400 mb-2"
+          >Change Profile Picture</label
+        >
+        <div
+          id="dropzoneProfile"
+          class="dropzone w-full p-6 border border-dashed border-[#facc15] text-center rounded-lg text-gray-400 hover:bg-[#0f0f0f] transition cursor-pointer"
+        >
+          <p>Drag & Drop Image Here or Click to Browse</p>
+        </div>
+        <input
+          type="file"
+          name="img"
+          id="fileInputProfile"
+          class="hidden"
+          accept="image/*"
+        />
+      </div>
+
+      <!-- Form Fields -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block font-semibold text-gray-400 mb-1">Nickname</label>
+          <input
+            id="editNickname"
+            name="nickname"
+            type="text"
+            value="<%= dataUser.nickname %>"
+            required
+            class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#facc15] outline-none"
+          />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-400 mb-1">Email</label>
+          <input
+            id="editEmail"
+            name="email"
+            type="email"
+            value="<%= dataUser.email %>"
+            required
+            class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#facc15] outline-none"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-semibold text-gray-400 mb-1"
+          >Minecraft UUID</label
+        >
+        <input
+          id="editMcUUID"
+          name="mcUUID"
+          type="text"
+          value="<%= dataUser.mcUUID %>"
+          class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#facc15] outline-none font-mono"
+          readonly
+        />
+      </div>
+
+      <!-- Submit Buttons -->
+      <div class="flex gap-3 justify-end mt-6">
+        <button
+          type="submit"
+          class="bg-[#facc15] hover:bg-[#f2b300] text-black font-semibold px-6 py-2 rounded-lg shadow-[0_0_15px_#facc15] transition"
+        >
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Open Profile Modal
+  document.getElementById("profileBtn").addEventListener("click", () => {
+    document.getElementById("profileModal").style.display = "flex";
+  });
+
+  // Open Edit Profile Modal
+  function openEditProfile() {
+    closeModal("profileModal");
+    document.getElementById("editProfileModal").style.display = "flex";
+  }
+
+  // Close Modal Function
+  function closeModal(modalId) {
+    document.getElementById(modalId).style.display = "none";
+  }
+
+  // Drag & Drop for Profile Image
+  const dropzoneProfile = document.getElementById("dropzoneProfile");
+  const fileInputProfile = document.getElementById("fileInputProfile");
+  const currentProfileImg = document.getElementById("currentProfileImg");
+
+  dropzoneProfile.addEventListener("click", () => fileInputProfile.click());
+
+  dropzoneProfile.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzoneProfile.classList.add("bg-[#0f0f0f]");
+  });
+
+  dropzoneProfile.addEventListener("dragleave", () => {
+    dropzoneProfile.classList.remove("bg-[#0f0f0f]");
+  });
+
+  dropzoneProfile.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzoneProfile.classList.remove("bg-[#0f0f0f]");
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      fileInputProfile.files = files;
+      previewProfileImage(files[0]);
+    }
+  });
+
+  fileInputProfile.addEventListener("change", (e) => {
+    if (e.target.files.length > 0) {
+      previewProfileImage(e.target.files[0]);
+    }
+  });
+
+  function previewProfileImage(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      currentProfileImg.src = e.target.result;
+      dropzoneProfile.innerHTML = `
+        <i class="fas fa-check-circle text-3xl text-green-500 mb-2"></i>
+        <p class="text-green-500">Image Selected: ${file.name}</p>
+      `;
+    };
+    reader.readAsDataURL(file);
+  }
+</script>

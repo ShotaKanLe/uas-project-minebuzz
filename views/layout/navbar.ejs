@@ -1,0 +1,58 @@
+<nav
+  class="flex justify-between items-center px-8 py-4 bg-[#0c0c0c] border-b border-[#2a2a2a] shadow-[0_0_10px_#facc15]"
+>
+  <div class="flex items-center gap-2">
+    <img src="/images/logo.png" alt="Minebuzz Logo" class="w-8 h-8" />
+    <h1 class="text-[#facc15] font-semibold text-lg">Minebuzz</h1>
+  </div>
+
+  <div class="hidden md:flex gap-8 text-gray-300 font-medium">
+    <a
+      href="/"
+      class="hover:text-[#facc15] transition <%if ( id == 'home') { %> text-[#facc15] <%}%>"
+      >Home</a
+    >
+    <a
+      href="/news"
+      class="hover:text-[#facc15] transition <%if ( id == 'newsHome') { %> text-[#facc15] <%}%>"
+      >News</a
+    >
+    <a
+      href="/gamemode"
+      class="hover:text-[#facc15] transition <%if ( id == 'gamemodeHome') { %> text-[#facc15] <%}%>"
+      >Gamemode</a
+    >
+    <a
+      href="/store"
+      class="hover:text-[#facc15] transition <%if ( id == 'storeHome') { %> text-[#facc15] <%}%>"
+      >Store</a
+    >
+    <a
+      href="/faq"
+      class="hover:text-[#facc15] transition <%if ( id == 'faqHome') { %> text-[#facc15] <%}%>"
+      >FAQ</a
+    >
+  </div>
+
+  <% if(isLogin) { %>
+  <div class="flex gap-3">
+    <a href="/auth/logout">
+      <button
+        class="bg-[#ff4e4e] hover:bg-[#ff2d2d] px-5 py-2 rounded-2xl font-semibold text-black shadow-[0_0_15px_#ff4e4e] transition"
+      >
+        Logout
+      </button>
+    </a>
+  </div>
+  <% } else { %>
+  <div class="flex gap-3">
+    <a href="/auth">
+      <button
+        class="bg-[#00ff75] hover:bg-[#00d766] px-5 py-2 rounded-2xl font-semibold text-black shadow-[0_0_15px_#00ff75] transition"
+      >
+        Login
+      </button>
+    </a>
+  </div>
+  <% } %>
+</nav>

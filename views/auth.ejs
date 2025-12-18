@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minebuzz Login & Register</title>
+    <link rel="stylesheet" href="/css/output.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: #0b0b0b;
+        color: white;
+        overflow-x: hidden;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+      }
+
+      .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        text-align: center;
+        color: #facc15;
+        text-shadow: 0 0 10px #facc15;
+      }
+
+      .auth-wrapper {
+        display: flex;
+        width: 90%;
+        max-width: 900px;
+        min-height: 500px;
+        background: #151515;
+        border-radius: 1.5rem;
+        border: 1px solid #2a2a2a;
+        box-shadow: 0 0 25px #111;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* PANEL KIRI */
+      .auth-left {
+        flex: 0 0 40%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: #facc15;
+        padding: 2rem;
+        background: linear-gradient(145deg, #1a1a1a, #101010);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .auth-left::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          120deg,
+          #1a1a1a 25%,
+          #222222 25%,
+          #222222 50%,
+          #1a1a1a 50%,
+          #1a1a1a 75%,
+          #222222 75%,
+          #222222 100%
+        );
+        background-size: 40px 40px;
+        opacity: 0.25;
+        animation: honeyGlow 6s linear infinite;
+      }
+
+      @keyframes honeyGlow {
+        0% {
+          background-position: 0 0;
+        }
+        100% {
+          background-position: 40px 40px;
+        }
+      }
+
+      .auth-left img {
+        width: 85px;
+        height: 85px;
+        margin-bottom: 1rem;
+        z-index: 1;
+        filter: drop-shadow(0 0 25px #facc15);
+      }
+
+      .auth-left h3 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        z-index: 1;
+        text-align: center;
+      }
+
+      .auth-left p {
+        color: #d1d1d1;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+        text-align: center;
+        z-index: 1;
+        max-width: 85%;
+        line-height: 1.4;
+      }
+
+      /* PANEL KANAN */
+      .auth-right {
+        flex: 0 0 60%;
+        background: #0f0f0f;
+        padding: 2.5rem 2rem;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .form-container {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) translateX(40px);
+        width: calc(100% - 4rem);
+        max-width: 380px;
+        transition: opacity 0.6s ease, transform 0.6s ease;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .form-container.active {
+        opacity: 1;
+        transform: translate(-50%, -50%) translateX(0);
+        pointer-events: auto;
+        z-index: 2;
+      }
+
+      .form-title {
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        text-align: center;
+      }
+
+      .form-title.login {
+        color: #00ff75;
+        text-shadow: 0 0 10px #00ff75;
+      }
+
+      .form-title.register {
+        color: #facc15;
+        text-shadow: 0 0 10px #facc15;
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      label {
+        font-size: 0.85rem;
+        color: #d1d1d1;
+        margin-bottom: 0.35rem;
+      }
+
+      input {
+        background: #0f0f0f;
+        border: 1px solid #2a2a2a;
+        color: #fff;
+        padding: 0.65rem 0.9rem;
+        border-radius: 0.65rem;
+        width: 100%;
+        outline: none;
+        transition: 0.2s;
+        font-size: 0.9rem;
+        font-family: "Poppins", sans-serif;
+      }
+
+      input:focus {
+        border-color: #00ff75;
+        box-shadow: 0 0 10px rgba(0, 255, 117, 0.3);
+      }
+
+      .btn-submit {
+        width: 100%;
+        font-weight: 600;
+        border-radius: 0.75rem;
+        padding: 0.7rem;
+        margin-top: 0.5rem;
+        border: none;
+        cursor: pointer;
+        transition: 0.25s ease;
+        font-size: 0.95rem;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .btn-submit.login {
+        background: #00ff75;
+        color: #000;
+        box-shadow: 0 0 15px rgba(0, 255, 117, 0.4);
+      }
+
+      .btn-submit.login:hover {
+        background: #00d766;
+        box-shadow: 0 0 20px rgba(0, 255, 117, 0.6);
+      }
+
+      .btn-submit.register {
+        background: #facc15;
+        color: #000;
+        box-shadow: 0 0 15px rgba(250, 204, 21, 0.4);
+      }
+
+      .btn-submit.register:hover {
+        background: #f2b300;
+        box-shadow: 0 0 20px rgba(250, 204, 21, 0.6);
+      }
+
+      .form-footer {
+        color: #999;
+        font-size: 0.85rem;
+        margin-top: 1rem;
+        text-align: center;
+      }
+
+      .switch-btn {
+        background: none;
+        border: none;
+        color: #facc15;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        font-family: "Poppins", sans-serif;
+        font-size: 0.85rem;
+      }
+
+      .switch-btn:hover {
+        color: #ffdf5a;
+      }
+
+      .switch-btn.to-login {
+        color: #00ff75;
+      }
+
+      .switch-btn.to-login:hover {
+        color: #00d766;
+      }
+
+      @media (max-width: 768px) {
+        .page-title {
+          font-size: 1.5rem;
+          margin-bottom: 1.5rem;
+        }
+
+        .auth-wrapper {
+          flex-direction: column;
+          max-width: 450px;
+          min-height: auto;
+        }
+
+        .auth-left,
+        .auth-right {
+          flex: 0 0 100%;
+          width: 100%;
+        }
+
+        .auth-left {
+          padding: 2rem 1.5rem;
+        }
+
+        .auth-left img {
+          width: 70px;
+          height: 70px;
+        }
+
+        .auth-left h3 {
+          font-size: 1.5rem;
+        }
+
+        .auth-right {
+          padding: 2rem 1.5rem;
+          min-height: 400px;
+        }
+
+        .form-container {
+          width: calc(100% - 3rem);
+          position: relative;
+          top: 0;
+          left: 0;
+          transform: translateX(40px);
+        }
+
+        .form-container.active {
+          transform: translateX(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="auth-wrapper">
+      <!-- LEFT -->
+      <div class="auth-left">
+        <img src="/images/logo.png" alt="Minebuzz Logo" />
+        <h3 id="welcomeTitle">Welcome Back!</h3>
+        <p id="welcomeText">
+          Dive back into the hive — continue exploring Minebuzz.
+        </p>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="auth-right">
+        <!-- LOGIN FORM -->
+        <div id="loginForm" class="form-container active">
+          <h3 class="form-title login">Login</h3>
+          <form action="/auth/login" method="post">
+            <div class="form-group">
+              <label for="login-username">Username</label>
+              <input type="text" id="login-username" name="username" required />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input
+                type="password"
+                id="login-password"
+                required
+                name="password"
+              />
+            </div>
+            <button type="submit" name="submit" class="btn-submit login">
+              Login
+            </button>
+          </form>
+
+          <p class="form-footer">
+            Don't have an account?
+            <button id="switchToRegister" class="switch-btn">
+              Register here
+            </button>
+          </p>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div id="registerForm" class="form-container">
+          <h3 class="form-title register">Register</h3>
+          <form class="-mt-8" action="/auth/register" method="post">
+            <div class="form-group">
+              <label for="reg-email">Email</label>
+              <input type="email" id="reg-email" name="email" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-username">Username</label>
+              <input type="text" id="reg-username" name="username" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-password">Password</label>
+              <input
+                type="password"
+                id="reg-password"
+                name="password"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="reg-repassword">Re-enter Password</label>
+              <input
+                type="password"
+                id="reg-repassword"
+                name="rePassword"
+                required
+              />
+            </div>
+            <button type="submit" class="btn-submit register">Register</button>
+          </form>
+
+          <p class="form-footer">
+            Already have an account?
+            <button id="switchToLogin" class="switch-btn to-login">
+              Login here
+            </button>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Notifikasi -->
+    <div
+      id="notifModal"
+      class="hidden fixed inset-0 flex items-center justify-center bg-black/50 z-50 transition-all duration-300"
+    >
+      <div
+        id="notifContent"
+        class="bg-[#1b1b1b] text-gray-200 rounded-2xl w-full max-w-md p-6 border text-center shadow-xl scale-95 opacity-0 transition-all duration-300"
+      >
+        <h2 id="notifTitle" class="text-xl font-bold mb-2">Notification</h2>
+        <p id="notifMessage" class="mb-4">Your action has been processed.</p>
+        <button
+          id="closeNotifModal"
+          class="mt-2 px-6 py-2 rounded-lg font-medium bg-gray-700 hover:bg-gray-600 transition-colors duration-200"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const switchToRegister = document.getElementById("switchToRegister");
+      const switchToLogin = document.getElementById("switchToLogin");
+      const welcomeTitle = document.getElementById("welcomeTitle");
+      const welcomeText = document.getElementById("welcomeText");
+
+      switchToRegister.addEventListener("click", () => {
+        loginForm.classList.remove("active");
+        registerForm.classList.add("active");
+        welcomeTitle.textContent = "Join the Buzz!";
+        welcomeText.textContent =
+          "Create your Minebuzz account and start your journey today.";
+      });
+
+      switchToLogin.addEventListener("click", () => {
+        registerForm.classList.remove("active");
+        loginForm.classList.add("active");
+        welcomeTitle.textContent = "Welcome Back!";
+        welcomeText.textContent =
+          "Dive back into the hive — continue exploring Minebuzz.";
+      });
+    </script>
+
+    <script>
+      // --- Ambil query dari URL ---
+      const params = new URLSearchParams(window.location.search);
+      const status = params.get("status");
+      const message = params.get("message");
+
+      // --- Elemen modal ---
+      const modal = document.getElementById("notifModal");
+      const content = document.getElementById("notifContent");
+      const title = document.getElementById("notifTitle");
+      const text = document.getElementById("notifMessage");
+      const closeBtn = document.getElementById("closeNotifModal");
+
+      if (status && message) {
+        // --- Set teks utama ---
+        title.textContent =
+          status === "success"
+            ? "Success!"
+            : status === "warning"
+            ? "Warning!"
+            : "Error!";
+        text.textContent = decodeURIComponent(message);
+
+        // --- Reset semua class dulu ---
+        title.className = "";
+        content.className = "";
+        closeBtn.className = "";
+
+        // --- Ganti gaya sesuai status ---
+        if (status === "success") {
+          title.className = "text-green-500 text-xl font-bold mb-2";
+          content.className =
+            "transform scale-95 opacity-0 transition-all duration-300 bg-[#1b1b1b] text-gray-200 rounded-2xl shadow-[0_0_20px_#00ff75] w-full max-w-xl p-8 relative border border-[#00ff75] text-center";
+          closeBtn.className =
+            "mt-4 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg transition";
+        } else if (status === "error") {
+          title.className = "text-red-500 text-xl font-bold mb-2";
+          content.className =
+            "transform scale-95 opacity-0 transition-all duration-300 bg-[#1b1b1b] text-gray-200 rounded-2xl shadow-[0_0_20px_#ff4d4d] w-full max-w-xl p-8 relative border border-[#ff4d4d] text-center";
+          closeBtn.className =
+            "mt-4 px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition";
+        } else if (status === "warning") {
+          title.className = "text-yellow-400 text-xl font-bold mb-2";
+          content.className =
+            "transform scale-95 opacity-0 transition-all duration-300 bg-[#1b1b1b] text-gray-200 rounded-2xl shadow-[0_0_20px_#ffd54f] w-full max-w-xl p-8 relative border border-[#ffd54f] text-center";
+          closeBtn.className =
+            "mt-4 px-4 py-2 bg-yellow-500 hover:bg-yellow-600 rounded-lg transition";
+        }
+
+        // --- Tampilkan modal ---
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+
+        setTimeout(() => {
+          content.classList.remove("scale-95", "opacity-0");
+          content.classList.add("scale-100", "opacity-100");
+        }, 10);
+
+        // --- Hapus query di URL agar tidak muncul lagi saat reload ---
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+
+      // --- Tutup modal ---
+      closeBtn.addEventListener("click", () => {
+        content.classList.remove("scale-100", "opacity-100");
+        content.classList.add("scale-95", "opacity-0");
+        setTimeout(() => {
+          modal.classList.add("hidden");
+        }, 300);
+      });
+    </script>
+  </body>
+</html>

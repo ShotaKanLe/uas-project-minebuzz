@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minebuzz Server Hub</title>
+    <link rel="stylesheet" href="/css/output.css" />
+    <link rel="icon" href="/images/logo.png" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    />
+    <style>
+      @keyframes cart-shake {
+        0% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-3px);
+        }
+        50% {
+          transform: translateX(3px);
+        }
+        75% {
+          transform: translateX(-3px);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+
+      .shake {
+        animation: cart-shake 0.4s ease;
+      }
+    </style>
+
+    <script
+      type="text/javascript"
+      src="https://app.sandbox.midtrans.com/snap/snap.js"
+      data-client-key="SB-Mid-client-6LuZQPlMoXUWxRUM"
+    ></script>
+  </head>
+
+  <body class="bg-[#0b0b0b] text-white font-poppins flex flex-col min-h-screen">
+    <!-- Navbar -->
+    <%- include('../layout/navbar') %>
+
+    <main><%- body %></main>
+
+    <!-- Footer -->
+    <%- include('../layout/footer') %>
+  </body>
+</html>

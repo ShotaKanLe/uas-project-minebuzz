@@ -1,0 +1,273 @@
+<!-- Store Section -->
+<main class="flex-grow px-8 md:px-20 py-12">
+  <h2
+    class="text-3xl font-bold mb-10 text-center text-[#facc15] drop-shadow-[0_0_10px_#facc15]"
+  >
+    Minebuzz Store
+  </h2>
+
+  <div
+    id="store-items"
+    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10"
+  >
+    <% const items = data %> <%items.forEach(item=> { %>
+    <div
+      class="bg-[#151515] border border-[#2a2a2a] rounded-2xl shadow-[0_0_20px_#111] hover:shadow-[0_0_25px_#facc15] hover:border-[#facc15] transition overflow-hidden"
+    >
+      <img
+        src="/uploads/store/<%= item.itemImg %>"
+        alt="<%= item.itemName %>"
+        class="w-full h-44 object-cover"
+      />
+
+      <div class="p-5">
+        <h3 class="text-xl font-semibold mb-2 text-white">
+          <%= item.itemName %>
+        </h3>
+        <p class="text-gray-400 text-sm mb-3"><%= item.itemDesc %></p>
+
+        <div class="flex items-center justify-between">
+          <div>
+            <% if (item.promo != item.price) { %>
+            <span class="text-gray-500 line-through text-sm mr-2">
+              Rp <%= item.price.toLocaleString() %>
+            </span>
+            <span
+              class="text-[#00ff75] font-semibold drop-shadow-[0_0_10px_#00ff75]"
+            >
+              Rp <%= item.promo.toLocaleString() %>
+            </span>
+            <% } else { %>
+            <span class="text-[#facc15] font-semibold">
+              Rp <%= item.price.toLocaleString() %>
+            </span>
+            <% } %>
+          </div>
+
+          <% if (isLogin) {%>
+          <button
+            class="add-to-cart bg-[#00ff75] hover:bg-[#00d766] text-black font-semibold px-4 py-2 rounded-xl shadow-[0_0_10px_#00ff75] transition text-sm"
+            data-name="<%= item.itemName %>"
+            data-price="<%= item.promo || item.price %>"
+          >
+            Add to Cart
+          </button>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+</main>
+
+<!-- Floating Cart Button -->
+<button
+  id="cart-btn"
+  class="fixed bottom-6 right-6 bg-[#facc15] hover:bg-[#f2b300] text-black font-bold rounded-full w-14 h-14 shadow-[0_0_20px_#facc15] flex items-center justify-center text-xl transition"
+>
+  <i class="fa-solid fa-cart-shopping"></i>
+</button>
+
+<!-- Cart Modal -->
+<div
+  id="cart-modal"
+  class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50"
+>
+  <div
+    class="bg-[#151515] p-6 rounded-2xl w-[90%] max-w-lg border border-[#facc15]/40 shadow-[0_0_30px_#facc15]"
+  >
+    <h3 class="text-2xl font-bold mb-4 text-[#facc15]">Your Cart</h3>
+    <div id="cart-items" class="text-gray-300 space-y-4"></div>
+    <div class="flex justify-between mt-6 text-lg font-semibold">
+      <span>Total:</span>
+      <span id="cart-total" class="text-[#facc15]">Rp 0</span>
+    </div>
+    <div class="flex justify-end gap-3 mt-6">
+      <button
+        id="close-cart"
+        class="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-xl transition"
+      >
+        Close
+      </button>
+      <button
+        id="checkout"
+        class="px-4 py-2 bg-[#facc15] text-black font-semibold rounded-xl hover:bg-[#f2b300] shadow-[0_0_15px_#facc15] transition"
+      >
+        Checkout
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div
+  id="success-modal"
+  class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50"
+>
+  <div
+    class="bg-[#151515] p-8 rounded-2xl border border-[#00ff75]/40 shadow-[0_0_25px_#00ff75] text-center"
+  >
+    <h3 class="text-2xl font-bold text-[#00ff75] mb-3">Purchase Successful!</h3>
+    <p class="text-gray-300 mb-5">
+      Thank you for your purchase — enjoy your new items!
+    </p>
+    <button
+      id="close-success"
+      class="px-5 py-2 bg-[#00ff75] hover:bg-[#00d766] text-black font-semibold rounded-xl shadow-[0_0_15px_#00ff75] transition"
+    >
+      Close
+    </button>
+  </div>
+</div>
+
+<!-- Login Required Modal -->
+<div
+  id="login-modal"
+  class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50"
+>
+  <div
+    class="bg-[#151515] p-8 rounded-2xl border border-[#facc15]/40 shadow-[0_0_25px_#facc15] text-center w-[90%] max-w-md"
+  >
+    <h3 class="text-2xl font-bold text-[#facc15] mb-3">Login Required</h3>
+    <p class="text-gray-300 mb-5">
+      You must be logged in to add items to your cart.
+    </p>
+
+    <div class="flex justify-center gap-3 mt-4">
+      <button
+        id="login-cancel"
+        class="px-5 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-xl transition"
+      >
+        Close
+      </button>
+
+      <a
+        href="/login"
+        class="px-5 py-2 bg-[#00ff75] hover:bg-[#00d766] text-black font-semibold rounded-xl shadow-[0_0_15px_#00ff75] transition"
+      >
+        Login
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Script for Cart -->
+<script>
+  const cartBtn = document.getElementById("cart-btn");
+  const cartModal = document.getElementById("cart-modal");
+  const closeCart = document.getElementById("close-cart");
+  const checkoutBtn = document.getElementById("checkout");
+  const successModal = document.getElementById("success-modal");
+  const closeSuccess = document.getElementById("close-success");
+  const cartItemsContainer = document.getElementById("cart-items");
+  const cartTotal = document.getElementById("cart-total");
+
+  let cart = [];
+
+  document.querySelectorAll(".add-to-cart").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const name = btn.dataset.name;
+      const price = parseInt(btn.dataset.price);
+      const existing = cart.find((i) => i.name === name);
+      if (existing) existing.qty++;
+      else cart.push({ name, price, qty: 1 });
+      updateCart();
+    });
+  });
+
+  cartBtn.addEventListener("click", () => cartModal.classList.remove("hidden"));
+  closeCart.addEventListener("click", () => cartModal.classList.add("hidden"));
+  closeSuccess.addEventListener("click", () =>
+    successModal.classList.add("hidden")
+  );
+
+  function updateCart() {
+    cartItemsContainer.innerHTML = "";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+      total += item.price * item.qty;
+      const row = document.createElement("div");
+      row.className =
+        "flex justify-between items-center border-b border-[#333] pb-2";
+      row.innerHTML = `
+            <div>
+              <h4 class="font-semibold">${item.name}</h4>
+              <p class="text-sm text-gray-400">Rp ${item.price.toLocaleString()}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="px-2 py-1 bg-gray-600 rounded" onclick="changeQty(${index}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button class="px-2 py-1 bg-gray-600 rounded" onclick="changeQty(${index}, 1)">+</button>
+              <button class="ml-3 text-red-400 hover:text-red-600" onclick="removeItem(${index})">✕</button>
+            </div>
+          `;
+      cartItemsContainer.appendChild(row);
+    });
+
+    cartTotal.textContent = "Rp " + total.toLocaleString();
+  }
+
+  function changeQty(i, delta) {
+    cart[i].qty += delta;
+    if (cart[i].qty <= 0) cart.splice(i, 1);
+    updateCart();
+  }
+
+  function removeItem(i) {
+    cart.splice(i, 1);
+    updateCart();
+  }
+
+  checkoutBtn.addEventListener("click", async () => {
+    if (cart.length === 0) return;
+
+    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+    const response = await fetch("/checkout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ cart }),
+    });
+
+    const data = await response.json();
+
+    if (!data.token) {
+      alert("Failed to create transaction");
+      return;
+    }
+
+    // Panggil Midtrans popup
+    snap.pay(data.token, {
+      onSuccess: function (result) {
+        cart = [];
+        updateCart();
+        cartModal.classList.add("hidden");
+        successModal.classList.remove("hidden");
+      },
+      onPending: function (result) {
+        console.log("pending", result);
+      },
+      onError: function (result) {
+        console.log("error", result);
+      },
+    });
+  });
+
+  document.querySelectorAll(".add-to-cart").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const name = btn.dataset.name;
+      const price = parseInt(btn.dataset.price);
+      const existing = cart.find((i) => i.name === name);
+      if (existing) existing.qty++;
+      else cart.push({ name, price, qty: 1 });
+      updateCart();
+
+      cartBtn.classList.remove("shake");
+      void cartBtn.offsetWidth; // trik reset animasi
+      cartBtn.classList.add("shake");
+    });
+  });
+</script>

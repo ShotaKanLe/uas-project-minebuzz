@@ -1,0 +1,630 @@
+<% const dataList = data; %>
+
+<div class="table-container overflow-x-auto">
+  <table class="w-full border-collapse text-sm">
+    <thead>
+      <tr>
+        <th class="p-3">No</th>
+        <th class="p-3">Nickname</th>
+        <th class="p-3">Email</th>
+        <th class="p-3">Role</th>
+        <th class="p-3 text-center">Actions</th>
+      </tr>
+    </thead>
+    <tbody id="userTableBody">
+      <% dataList.forEach((d, index) => { %>
+      <tr>
+        <td class="p-3"><%= index + 1 %></td>
+        <td class="p-3"><%= d.nickname %></td>
+        <td class="p-3"><%= d.email %></td>
+        <td class="p-3">
+          <span
+            class="px-2 py-1 rounded-full text-xs font-semibold <%= d.role === 'admin' ? 'bg-red-700 text-white' : 'bg-[#00ff75] text-black' %>"
+          >
+            <%= d.role %>
+          </span>
+        </td>
+        <td class="p-3 flex justify-center gap-2">
+          <button
+            class="bg-[#facc15] text-black px-3 py-1 rounded-lg text-sm hover:bg-[#f2b300] transition"
+            onclick="showDetail(<%= d.userId %>)"
+          >
+            Detail
+          </button>
+          <button
+            class="bg-[#00ff75] text-black px-3 py-1 rounded-lg text-sm hover:bg-[#00d766] transition"
+            onclick="openUpdateForm(<%= d.userId %>)"
+          >
+            Update
+          </button>
+          <button
+            class="bg-[#ff4e4e] text-white px-3 py-1 rounded-lg text-sm hover:bg-[#e23d3d] transition"
+            onclick="confirmDelete(<%= d.userId %>)"
+          >
+            Delete
+          </button>
+        </td>
+      </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</div>
+
+<div id="pagination" class="flex justify-center mt-6"></div>
+
+<div
+  class="modal fixed inset-0 bg-black bg-opacity-70 hidden justify-center items-center z-50"
+  id="detailModal"
+>
+  <div
+    class="modal-content bg-[#1b1b1b] text-gray-200 rounded-2xl shadow-[0_0_20px_rgba(250,204,21,0.3)] w-full max-w-4xl p-8 relative border border-[#333] overflow-y-auto max-h-[90vh]"
+  >
+    <div
+      class="flex justify-between items-center mb-6 border-b border-[#333] pb-3"
+    >
+      <h3 class="text-2xl font-semibold text-[#facc15]">User Detail</h3>
+      <button
+        onclick="closeModal('detailModal')"
+        class="text-gray-400 hover:text-[#facc15] transition"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between border-b border-[#333] pb-2">
+          <span class="font-semibold text-gray-400">Nickname</span>
+          <span
+            id="detailNickname"
+            class="text-gray-100 text-right w-2/3 break-words"
+            >–</span
+          >
+        </div>
+        <div class="flex justify-between border-b border-[#333] pb-2">
+          <span class="font-semibold text-gray-400">Email</span>
+          <span id="detailEmail" class="text-gray-100">–</span>
+        </div>
+        <div class="flex justify-between border-b border-[#333] pb-2">
+          <span class="font-semibold text-gray-400">Role</span>
+          <span id="detailRole" class="text-gray-100">–</span>
+        </div>
+        <div class="border-b border-[#333] pb-2">
+          <span class="font-semibold text-gray-400 block mb-1">MC UUID</span>
+          <p
+            id="detailMcUUID"
+            class="text-gray-100 text-left leading-relaxed break-words"
+          >
+            –
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div class="border-b border-[#333] pb-2">
+          <span class="font-semibold text-gray-400 block mb-2"
+            >Profile Image</span
+          >
+          <div
+            class="w-full h-48 bg-[#111] border border-[#333] rounded-lg flex justify-center items-center overflow-hidden"
+          >
+            <img
+              id="detailImg"
+              src=""
+              alt="User Image"
+              class="max-h-full object-contain"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end mt-6">
+      <button
+        onclick="closeModal('detailModal')"
+        class="bg-[#facc15] hover:bg-[#f2b300] text-black font-semibold px-6 py-2 rounded-lg transition"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal hidden fixed inset-0 bg-black bg-opacity-70 justify-center items-center z-50"
+  id="addModal"
+>
+  <div
+    class="modal-content-green bg-[#1b1b1b] text-gray-200 rounded-2xl shadow-[0_0_20px_#00ff75] w-full max-w-4xl p-8 relative border border-[#00ff75] overflow-y-auto max-h-[90vh]"
+  >
+    <div
+      class="flex justify-between items-center mb-6 border-b border-[#333] pb-3"
+    >
+      <h3 class="text-2xl font-semibold text-[#00ff75]">Add User</h3>
+      <button
+        onclick="closeModal('addModal')"
+        class="text-gray-400 hover:text-[#00ff75] transition"
+      >
+        ✕
+      </button>
+    </div>
+
+    <form
+      id="addForm"
+      class="grid grid-cols-1 md:grid-cols-2 gap-6"
+      action="/dashboard/user/add"
+      method="post"
+      enctype="multipart/form-data"
+    >
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="block font-semibold text-gray-400 mb-1">Nickname</label>
+          <input
+            name="nickname"
+            type="text"
+            placeholder="Enter user nickname"
+            required
+            class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#00ff75] outline-none"
+          />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-400 mb-1">Email</label>
+          <input
+            name="email"
+            type="email"
+            placeholder="Enter user email"
+            required
+            class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#00ff75] outline-none"
+          />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-400 mb-1">Password</label>
+          <input
+            name="password"
+            type="password"
+            placeholder="Enter user password"
+            required
+            class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#00ff75] outline-none"
+          />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-400 mb-1">Role</label>
+          <select
+            name="role"
+            required
+            class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#00ff75] outline-none"
+          >
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="block font-semibold text-gray-400 mb-1">MC UUID</label>
+          <input
+            name="mcUUID"
+            type="text"
+            placeholder="Enter Minecraft UUID (Optional)"
+            class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#00ff75] outline-none"
+          />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-400 mb-2"
+            >Upload Image</label
+          >
+          <div
+            id="dropzoneAdd"
+            class="dropzone w-full p-4 border border-dashed border-[#00ff75] text-center rounded-lg text-gray-400 hover:bg-[#0f0f0f] transition"
+          >
+            Drag & Drop Image Here
+          </div>
+          <input
+            type="file"
+            name="img"
+            id="fileInputAdd"
+            class="hidden"
+            accept="image/*"
+          />
+        </div>
+      </div>
+
+      <div class="col-span-2 flex justify-end mt-6">
+        <button
+          type="submit"
+          class="bg-[#00ff75] hover:bg-[#00d766] text-black font-semibold px-6 py-2 rounded-lg shadow-[0_0_15px_#00ff75] transition"
+        >
+          Submit
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div
+  class="modal hidden fixed inset-0 bg-black bg-opacity-70 justify-center items-center z-50"
+  id="updateModal"
+>
+  <div
+    class="modal-content-green bg-[#1b1b1b] text-gray-200 rounded-2xl shadow-[0_0_20px_#00ff75] w-full max-w-4xl p-8 relative border border-[#00ff75] overflow-y-auto max-h-[90vh]"
+  >
+    <div
+      class="flex justify-between items-center mb-6 border-b border-[#333] pb-3"
+    >
+      <h3 class="text-2xl font-semibold text-[#00ff75]">Update User</h3>
+      <button
+        onclick="closeModal('updateModal')"
+        class="text-gray-400 hover:text-[#00ff75] transition"
+      >
+        ✕
+      </button>
+    </div>
+
+    <form
+      id="updateForm"
+      class="grid grid-cols-1 md:grid-cols-2 gap-6"
+      method="post"
+      action=""
+      enctype="multipart/form-data"
+    >
+      <input type="hidden" name="userId" id="updateId" />
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="block font-semibold text-gray-400 mb-1">Nickname</label>
+          <input
+            id="updateNickname"
+            name="nickname"
+            type="text"
+            required
+            class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#00ff75] outline-none"
+          />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-400 mb-1">Email</label>
+          <input
+            id="updateEmail"
+            name="email"
+            type="email"
+            required
+            class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#00ff75] outline-none"
+          />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-400 mb-1"
+            >New Password (Optional)</label
+          >
+          <input
+            name="password"
+            type="password"
+            placeholder="Leave blank to keep current password"
+            class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#00ff75] outline-none"
+          />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-400 mb-1">Role</label>
+          <select
+            id="updateRole"
+            name="role"
+            required
+            class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#00ff75] outline-none"
+          >
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="block font-semibold text-gray-400 mb-1">MC UUID</label>
+          <input
+            id="updateMcUUID"
+            name="mcUUID"
+            type="text"
+            placeholder="Enter Minecraft UUID (Optional)"
+            class="w-full px-3 py-2 rounded-md bg-[#111] border border-[#333] text-white focus:border-[#00ff75] outline-none"
+          />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-400 mb-2"
+            >Replace Image</label
+          >
+          <div
+            id="dropzoneUpdate"
+            class="dropzone w-full p-4 border border-dashed border-[#00ff75] text-center rounded-lg text-gray-400 hover:bg-[#0f0f0f] transition"
+          >
+            Drag & Drop Image Here
+          </div>
+          <input
+            type="file"
+            name="img"
+            id="fileInputUpdate"
+            class="hidden"
+            accept="image/*"
+          />
+        </div>
+      </div>
+
+      <div class="col-span-2 flex justify-end mt-6">
+        <button
+          type="submit"
+          class="bg-[#00ff75] hover:bg-[#00d766] text-black font-semibold px-6 py-2 rounded-lg shadow-[0_0_15px_#00ff75] transition"
+        >
+          Update
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div
+  id="notifModal"
+  class="hidden fixed inset-0 flex items-center justify-center bg-black/50 z-50"
+>
+  <div
+    id="notifContent"
+    class="bg-[#1b1b1b] text-gray-200 rounded-2xl w-full max-w-4xl p-8 relative border text-center transition-all duration-300"
+  >
+    <h2 id="notifTitle" class="text-xl font-bold mb-2">Notification</h2>
+    <p id="notifMessage">Your action has been processed.</p>
+    <button
+      id="closeNotifModal"
+      class="mt-4 px-4 py-2 rounded-lg transition-colors duration-200"
+    >
+      Close
+    </button>
+  </div>
+</div>
+
+<div
+  class="modal hidden fixed inset-0 bg-black bg-opacity-70 justify-center items-center z-50"
+  id="deleteModal"
+>
+  <div
+    class="modal-content-red bg-[#1b1b1b] text-gray-200 rounded-2xl shadow-[0_0_20px_#ff4e4e] w-full max-w-md p-8 relative border border-[#ff4e4e] text-center"
+  >
+    <div
+      class="flex justify-between items-center mb-6 border-b border-[#333] pb-3"
+    >
+      <h3 class="text-2xl font-semibold text-[#ff4e4e]">Delete Confirmation</h3>
+      <button
+        onclick="closeModal('deleteModal')"
+        class="text-gray-400 hover:text-[#ff4e4e] transition"
+      >
+        ✕
+      </button>
+    </div>
+
+    <form id="deleteForm" method="post" action="/dashboard/user/delete">
+      <input type="hidden" name="userId" id="deleteId" />
+
+      <p class="text-gray-300 mb-6">
+        Are you sure you want to delete this User data?<br />
+        This action
+        <span class="text-[#ff4e4e] font-semibold">cannot be undone</span>.
+      </p>
+
+      <div class="flex justify-center gap-4">
+        <button
+          type="button"
+          onclick="closeModal('deleteModal')"
+          class="bg-[#333] hover:bg-[#444] text-gray-200 px-6 py-2 rounded-lg transition"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="bg-[#ff4e4e] hover:bg-[#e23d3d] text-white font-semibold px-6 py-2 rounded-lg shadow-[0_0_15px_#ff4e4e] transition"
+        >
+          Yes, Delete
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const dataList = <%- JSON.stringify(dataList) %>;
+
+  // ==================== DRAG & DROP (Add) ====================
+  const dropAdd = document.getElementById("dropzoneAdd");
+  const fileInputAdd = document.getElementById("fileInputAdd");
+  dropAdd.addEventListener("click", () => fileInputAdd.click());
+  dropAdd.addEventListener("dragover", (e) => { e.preventDefault(); dropAdd.classList.add("dragover"); });
+  dropAdd.addEventListener("dragleave", () => dropAdd.classList.remove("dragover"));
+  dropAdd.addEventListener("drop", (e) => {
+    e.preventDefault(); dropAdd.classList.remove("dragover");
+    const file = e.dataTransfer.files[0];
+    fileInputAdd.files = e.dataTransfer.files;
+    dropAdd.textContent = "File Uploaded: " + file.name;
+  });
+
+  // ==================== DRAG & DROP (Update) ====================
+  const dropUpdate = document.getElementById("dropzoneUpdate");
+  const fileInputUpdate = document.getElementById("fileInputUpdate");
+  dropUpdate.addEventListener("click", () => fileInputUpdate.click());
+  dropUpdate.addEventListener("dragover", (e) => { e.preventDefault(); dropUpdate.classList.add("dragover"); });
+  dropUpdate.addEventListener("dragleave", () => dropUpdate.classList.remove("dragover"));
+  dropUpdate.addEventListener("drop", (e) => {
+    e.preventDefault(); dropUpdate.classList.remove("dragover");
+    const file = e.dataTransfer.files[0];
+    fileInputUpdate.files = e.dataTransfer.files;
+    dropUpdate.textContent = "File Uploaded: " + file.name;
+  });
+
+  // ==================== MODAL HANDLERS ====================
+  function closeModal(id) {
+    document.getElementById(id).style.display = "none";
+  }
+  document.getElementById("addBtn").addEventListener("click", () => {
+    document.getElementById("addModal").style.display = "flex";
+  });
+
+  function openUpdateForm(id) {
+    const item = dataList.find((d) => d.userId === id); // Ubah newsId ke userId
+    if (!item) return;
+    document.getElementById("updateId").value = item.userId;
+    document.getElementById("updateNickname").value = item.nickname; // newsTitle ke nickname
+    document.getElementById("updateEmail").value = item.email; // newsContent ke email
+    document.getElementById("updateRole").value = item.role; // newsCategory ke role
+    document.getElementById("updateMcUUID").value = item.mcUUID || ""; // Tambah mcUUID
+    // updatePassword tidak diisi untuk keamanan
+    document.getElementById("updateForm").action = `/dashboard/user/update/${item.userId}`; // Ubah news ke user
+    dropUpdate.textContent = "Current: " + (item.img?.split("/").pop() || "No Image"); // newsImg ke img
+    document.getElementById("updateModal").style.display = "flex";
+  }
+
+  function showDetail(id) {
+    const item = dataList.find((d) => d.userId === id); // Ubah newsId ke userId
+    if (!item) return;
+    // document.getElementById("detailId").textContent = item.userId; // userId TIDAK ditampilkan
+    document.getElementById("detailNickname").textContent = item.nickname; // newsTitle ke nickname
+    document.getElementById("detailEmail").textContent = item.email; // newsContent ke email
+    document.getElementById("detailRole").textContent = item.role; // newsCategory ke role
+    document.getElementById("detailMcUUID").textContent = item.mcUUID || "-"; // Tambah mcUUID
+    document.getElementById("detailImg").src = '/uploads/users/' + (item.img); // Ubah path
+    // Hapus detailCreator, detailDate
+    document.getElementById("detailModal").style.display = "flex";
+  }
+
+  function confirmDelete(id) {
+    const item = dataList.find((d) => d.userId === id); // Ubah newsId ke userId
+    if (!item) return;
+
+    // Set ID dan action form
+    document.getElementById("deleteId").value = item.userId;
+    document.getElementById("deleteForm").action = `/dashboard/user/delete/${item.userId}`; // Ubah news ke user
+
+    // Tampilkan modal
+    document.getElementById("deleteModal").style.display = "flex";
+  }
+
+  // ==================== SEARCH & PAGINATION ====================
+  const searchInput = document.getElementById("searchInput");
+  const tableBody = document.getElementById("userTableBody"); // Ubah newsTableBody ke userTableBody
+  const rowsPerPage = 10;
+  let currentPage = 1;
+  let filteredData = [...dataList];
+
+  searchInput.addEventListener("input", (e) => {
+    const query = e.target.value.toLowerCase();
+    filteredData = dataList.filter((item) =>
+      item.nickname.toLowerCase().includes(query) || // Cari berdasarkan nickname
+      item.email.toLowerCase().includes(query) || // Cari berdasarkan email
+      (item.mcUUID || "").toLowerCase().includes(query) // Cari berdasarkan mcUUID
+      // Hapus pencarian berdasarkan category
+    );
+    currentPage = 1;
+    renderTable();
+    renderPagination();
+  });
+
+  function renderTable() {
+    tableBody.innerHTML = "";
+    const start = (currentPage - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+    const paginatedData = filteredData.slice(start, end);
+    const colCount = 6; // Sesuaikan jumlah kolom
+
+    paginatedData.forEach((d, index) => {
+      const roleClass = d.role === 'admin' ? 'bg-red-700 text-white' : 'bg-[#00ff75] text-black';
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td class="p-3">${start + index + 1}</td>
+        <td class="p-3">${d.nickname}</td>
+        <td class="p-3">${d.email}</td>
+        <td class="p-3">
+          <span class="px-2 py-1 rounded-full text-xs font-semibold ${roleClass}">
+            ${d.role}
+          </span>
+        </td>
+        <td class="p-3 flex justify-center gap-2">
+          <button class="bg-[#facc15] text-black px-3 py-1 rounded-lg text-sm hover:bg-[#f2b300]" onclick="showDetail(${d.userId})">Detail</button>
+          <button class="bg-[#00ff75] text-black px-3 py-1 rounded-lg text-sm hover:bg-[#00d766]" onclick="openUpdateForm(${d.userId})">Update</button>
+          <button class="bg-[#ff4e4e] text-white px-3 py-1 rounded-lg text-sm hover:bg-[#e23d3d]" onclick="confirmDelete(${d.userId})">Delete</button>
+        </td>`;
+      tableBody.appendChild(row);
+
+    });
+
+    if (filteredData.length === 0) { tableBody.innerHTML = "<tr><td colspan='"+colCount+"' class='text-center text-gray-400 py-4'>No user data found</td></tr>"; }
+  }
+
+  function renderPagination() {
+    const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+    const paginationDiv = document.getElementById("pagination");
+    paginationDiv.innerHTML = "";
+    for (let i = 1; i <= totalPages; i++) {
+      const btn = document.createElement("button");
+      btn.textContent = i;
+      btn.className =
+        "mx-1 px-3 py-1 rounded-lg " +
+        (i === currentPage ? "bg-[#00ff75] text-black font-semibold" : "bg-[#111] text-gray-300 hover:bg-[#222]");
+      btn.addEventListener("click", () => {
+        currentPage = i;
+        renderTable();
+        renderPagination();
+      });
+      paginationDiv.appendChild(btn);
+    }
+  }
+
+  renderTable();
+  renderPagination();
+</script>
+
+<script>
+  // Ambil parameter dari URL
+  const params = new URLSearchParams(window.location.search);
+  const status = params.get("status");
+  const message = params.get("message");
+
+  const modal = document.getElementById("notifModal");
+  const content = document.getElementById("notifContent");
+  const title = document.getElementById("notifTitle");
+  const text = document.getElementById("notifMessage");
+  const closeBtn = document.getElementById("closeNotifModal");
+
+  if (status && message) {
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+
+    text.textContent = decodeURIComponent(message);
+
+    // Atur tampilan sesuai status (Dibiarkan sama karena bersifat umum)
+    if (status === "success") {
+      title.textContent = "Success!";
+      title.className = "text-green-500 text-xl font-bold mb-2";
+      content.className =
+        "modal-content-green bg-[#1b1b1b] text-gray-200 rounded-2xl shadow-[0_0_20px_#00ff75] w-full max-w-xl p-8 relative border border-[#00ff75] text-center";
+      closeBtn.className =
+        "mt-4 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg";
+    } else if (status === "error") {
+      title.textContent = "Error!";
+      title.className = "text-red-500 text-xl font-bold mb-2";
+      content.className =
+        "modal-content-red bg-[#1b1b1b] text-gray-200 rounded-2xl shadow-[0_0_20px_#ff4d4d] w-full max-w-xl p-8 relative border border-[#ff4d4d] text-center";
+      closeBtn.className =
+        "mt-4 px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg";
+    } else if (status === "warning") {
+      title.textContent = "Warning!";
+      title.className = "text-yellow-400 text-xl font-bold mb-2";
+      content.className =
+        "modal-content-yellow bg-[#1b1b1b] text-gray-200 rounded-2xl shadow-[0_0_20px_#ffd54f] w-full max-w-xl p-8 relative border border-[#ffd54f] text-center";
+      closeBtn.className =
+        "mt-4 px-4 py-2 bg-yellow-500 hover:bg-yellow-600 rounded-lg";
+    }
+
+    // Hapus query dari URL supaya modal tak muncul lagi saat refresh
+    const cleanUrl = window.location.origin + window.location.pathname;
+    window.history.replaceState({}, document.title, cleanUrl);
+  }
+
+  // Tutup modal
+  closeBtn.addEventListener("click", () => {
+    modal.classList.add("hidden");
+  });
+</script>

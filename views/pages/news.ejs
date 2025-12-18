@@ -1,0 +1,105 @@
+<main class="flex-grow px-8 md:px-20 py-12">
+  <h2
+    class="text-3xl font-bold mb-10 text-center text-[#facc15] drop-shadow-[0_0_10px_#facc15]"
+  >
+    Latest News & Updates
+  </h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+    <% const newsList = data %> <% newsList.forEach((news, index) => { %>
+    <div
+      class="bg-[#151515] rounded-2xl border border-[#2a2a2a] shadow-[0_0_20px_#111] hover:shadow-[0_0_25px_#facc15] hover:border-[#facc15] transition overflow-hidden"
+    >
+      <img
+        src="/uploads/news/<%= news.newsImg %>"
+        alt="<%= news.newsTitle %>"
+        class="w-full h-48 object-cover"
+      />
+      <div class="p-5">
+        <span
+          class="text-xs uppercase tracking-wide text-[#facc15] font-semibold"
+          ><%= news.newsCategory %>
+        </span>
+        <h3 class="font-semibold text-xl mt-2 mb-3 text-white">
+          <%= news.newsTitle %>
+        </h3>
+        <p class="text-gray-400 text-sm mb-3">
+          <%= news.newsContent.substring(0, 120) %>...
+        </p>
+        <div
+          class="flex items-center justify-between text-gray-500 text-xs mb-4"
+        >
+          <span><%= news.nickname %></span>
+          <span
+            ><%= new Date(news.createdAt).toLocaleDateString('en-GB', { day:
+            '2-digit', month: 'short', year: 'numeric' }) %></span
+          >
+        </div>
+
+        <button
+          onclick="openModal('<%= index %>')"
+          class="px-4 py-2 bg-[#00ff75] hover:bg-[#00d766] text-black font-semibold rounded-xl shadow-[0_0_15px_#00ff75] transition"
+        >
+          Read More
+        </button>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+</main>
+
+<!-- Modal Overlay -->
+<div
+  id="newsModal"
+  class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50"
+>
+  <div
+    class="bg-[#151515] border border-[#2a2a2a] rounded-2xl shadow-[0_0_25px_#facc15] w-11/12 md:w-2/3 lg:w-1/2 p-6 relative"
+  >
+    <button
+      onclick="closeModal()"
+      class="absolute top-3 right-3 text-gray-400 hover:text-[#facc15] text-xl"
+    >
+      ✕
+    </button>
+
+    <img
+      id="modalImg"
+      src=""
+      class="w-full h-56 object-cover rounded-xl mb-4"
+    />
+    <h3
+      id="modalTitle"
+      class="text-2xl font-bold mb-2 text-[#facc15] drop-shadow-[0_0_10px_#facc15]"
+    ></h3>
+    <div class="flex justify-between text-sm text-gray-500 mb-4">
+      <span id="modalAuthor"></span>
+      <span id="modalDate"></span>
+    </div>
+    <p id="modalContent" class="text-gray-300 leading-relaxed"></p>
+  </div>
+</div>
+
+<script>
+  const newsData = <%- JSON.stringify(data) %>;
+
+  function openModal(index) {
+    const modal = document.getElementById("newsModal");
+    const data = newsData[index];
+    document.getElementById("modalImg").src = "/uploads/news/" + data.newsImg;
+    document.getElementById("modalTitle").textContent = data.newsTitle;
+    document.getElementById("modalAuthor").textContent = data.nickname;
+    const date = new Date(data.createdAt);
+    document.getElementById("modalDate").textContent = date.toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    });
+    document.getElementById("modalContent").textContent = data.newsContent;
+    modal.classList.remove("hidden");
+  }
+
+  function closeModal() {
+    document.getElementById("newsModal").classList.add("hidden");
+  }
+</script>

@@ -1,0 +1,91 @@
+<!-- Hero Section -->
+<section
+  class="relative mx-auto w-11/12 md:w-4/5 mt-10 p-10 rounded-3xl overflow-hidden"
+>
+  <!-- Pola diamond -->
+  <div
+    class="absolute inset-0 bg-[linear-gradient(135deg,#1a1a1a_25%,#222222_25%,#222222_50%,#1a1a1a_50%,#1a1a1a_75%,#222222_75%,#222222_100%)] [background-size:40px_40px] opacity-30"
+  ></div>
+
+  <!-- Overlay glow -->
+  <div
+    class="absolute inset-0 bg-gradient-to-r from-transparent via-[#facc15]/10 to-transparent"
+  ></div>
+
+  <div
+    class="relative z-10 flex flex-col md:flex-row justify-between items-center"
+  >
+    <div class="max-w-xl">
+      <h1 class="text-4xl md:text-5xl font-extrabold mb-3">
+        Welcome to
+        <span class="text-[#facc15]">Minebuzz</span> Server Hub
+      </h1>
+      <p class="text-gray-400 mb-8 leading-relaxed">
+        Explore gamemodes, read the latest news, shop in the store, and get
+        answers in the FAQ — all in one hive.
+      </p>
+
+      <div class="flex flex-wrap gap-4">
+        <a href="/gamemode">
+          <button
+            class="px-6 py-3 bg-[#00ff75] text-black font-semibold rounded-2xl shadow-[0_0_25px_#00ff75] hover:shadow-[0_0_40px_#00ff75] transition"
+          >
+            Explore Gamemodes
+          </button>
+        </a>
+        <a href="/store">
+          <button
+            class="px-6 py-3 bg-[#ff9d2f] text-black font-semibold rounded-2xl shadow-[0_0_25px_#ff9d2f] hover:shadow-[0_0_40px_#ff9d2f] transition"
+          >
+            Open Store
+          </button>
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-8 md:mt-0">
+      <img
+        src="/images/logo.png"
+        alt="Minebuzz Mascot"
+        class="w-40 md:w-56 drop-shadow-[0_0_25px_#facc15]"
+      />
+    </div>
+  </div>
+</section>
+
+<!-- Content Cards -->
+<section class="mt-20 px-8 md:px-20">
+  <h2
+    class="text-3xl font-bold mb-8 text-center text-[#facc15] drop-shadow-[0_0_10px_#facc15]"
+  >
+    Explore Our Features
+  </h2>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <% const gamemodes = [ { title: 'News', img: '/images/bg4.jpg', link:
+    '/news' }, { title: 'Gamemode', img: '/images/bg3.jpg', link: '/gamemode' },
+    { title: 'Store', img: '/images/bg1.jpg', link: '/store' }, { title: 'FAQ',
+    img: '/images/bg2.jpg', link: '/faq' }, ]; %> <% gamemodes.forEach(mode => {
+    %>
+    <a href="<%= mode.link %>">
+      <div
+        class="bg-[#151515] rounded-2xl border border-[#2a2a2a] shadow-[0_0_20px_#111] hover:shadow-[0_0_30px_#facc15] hover:border-[#facc15] transition overflow-hidden"
+      >
+        <img
+          src="<%= mode.img %>"
+          alt="<%= mode.title %>"
+          class="w-full h-40 object-cover"
+        />
+        <div class="p-5">
+          <h3 class="font-semibold text-lg mb-2 text-white">
+            <%= mode.title %>
+          </h3>
+          <p class="text-gray-400 text-sm">
+            Join the <%= mode.title %> world and start your adventure today!
+          </p>
+        </div>
+      </div>
+    </a>
+    <% }) %>
+  </div>
+</section>

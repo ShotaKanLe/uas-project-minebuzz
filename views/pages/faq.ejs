@@ -1,0 +1,165 @@
+<main class="flex-grow px-8 md:px-20 py-12">
+  <h2
+    class="text-3xl font-bold mb-10 text-center text-[#facc15] drop-shadow-[0_0_10px_#facc15]"
+  >
+    Frequently Asked Questions
+  </h2>
+
+  <div id="faq-list" class="space-y-5 max-w-3xl mx-auto">
+    <% const faqs = data %> <% faqs.forEach((item, i) => { %>
+    <div
+      class="faq-item border border-[#2a2a2a] bg-[#151515] rounded-2xl shadow-[0_0_20px_#111] hover:shadow-[0_0_25px_#facc15]/60 hover:border-[#facc15]/60 transition"
+    >
+      <button
+        class="faq-toggle w-full text-left px-6 py-4 flex justify-between items-center focus:outline-none"
+        data-index="<%= i %>"
+      >
+        <span class="font-semibold text-lg"><%= item.question %></span>
+        <span class="text-[#facc15] text-xl">+</span>
+      </button>
+      <div
+        class="faq-content hidden pt-3 px-6 pb-5 text-gray-300 border-t border-[#2a2a2a]"
+      >
+        <p><%= item.answer %></p>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+
+  <!-- <div class="text-center mt-12">
+    <button
+      id="suggest-btn"
+      class="bg-[#00ff75] hover:bg-[#00d766] px-6 py-3 rounded-2xl font-semibold text-black shadow-[0_0_15px_#00ff75] transition"
+    >
+      Suggest a Question
+    </button>
+  </div> -->
+</main>
+
+<!-- Suggest Question Modal -->
+<div
+  id="suggest-modal"
+  class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50"
+>
+  <div
+    class="bg-[#151515] p-6 rounded-2xl w-[90%] max-w-lg border border-[#00ff75]/40 shadow-[0_0_30px_#00ff75]"
+  >
+    <h3 class="text-2xl font-bold mb-4 text-[#00ff75]">Suggest a Question</h3>
+    <form id="question-form" class="space-y-4">
+      <div>
+        <label for="name" class="block text-sm mb-1 text-gray-300"
+          >Your Name</label
+        >
+        <input
+          type="text"
+          id="name"
+          class="w-full px-4 py-2 bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl text-gray-200 focus:outline-none focus:border-[#00ff75]"
+          required
+        />
+      </div>
+      <div>
+        <label for="question" class="block text-sm mb-1 text-gray-300"
+          >Your Question</label
+        >
+        <textarea
+          id="question"
+          rows="3"
+          class="w-full px-4 py-2 bg-[#0f0f0f] border border-[#2a2a2a] rounded-xl text-gray-200 focus:outline-none focus:border-[#00ff75]"
+          required
+        ></textarea>
+      </div>
+      <div class="flex justify-end gap-3 mt-5">
+        <button
+          type="button"
+          id="cancel-suggest"
+          class="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-xl transition"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="px-4 py-2 bg-[#00ff75] text-black font-semibold rounded-xl hover:bg-[#00d766] shadow-[0_0_15px_#00ff75] transition"
+        >
+          Send
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div
+  id="success-modal"
+  class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50"
+>
+  <div
+    class="bg-[#151515] p-8 rounded-2xl border border-[#facc15]/40 shadow-[0_0_25px_#facc15] text-center"
+  >
+    <h3 class="text-2xl font-bold text-[#facc15] mb-3">
+      Your question has been sent!
+    </h3>
+    <p class="text-gray-300 mb-5">
+      Thank you for helping us improve the FAQ section.
+    </p>
+    <button
+      id="close-success"
+      class="px-5 py-2 bg-[#00ff75] hover:bg-[#00d766] text-black font-semibold rounded-xl shadow-[0_0_15px_#00ff75] transition"
+    >
+      Close
+    </button>
+  </div>
+</div>
+
+<script>
+  const faqToggles = document.querySelectorAll(".faq-toggle");
+  const suggestBtn = document.getElementById("suggest-btn");
+  const suggestModal = document.getElementById("suggest-modal");
+  const cancelSuggest = document.getElementById("cancel-suggest");
+  const questionForm = document.getElementById("question-form");
+  const successModal = document.getElementById("success-modal");
+  const closeSuccess = document.getElementById("close-success");
+
+  // Accordion toggle
+  faqToggles.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const content = btn.parentElement.querySelector(".faq-content");
+      const symbol = btn.querySelector("span:last-child");
+
+      document.querySelectorAll(".faq-content").forEach((el) => {
+        if (el !== content) el.classList.add("hidden");
+      });
+      document.querySelectorAll(".faq-toggle span:last-child").forEach((s) => {
+        s.textContent = "+";
+      });
+
+      if (content.classList.contains("hidden")) {
+        content.classList.remove("hidden");
+        symbol.textContent = "−";
+      } else {
+        content.classList.add("hidden");
+        symbol.textContent = "+";
+      }
+    });
+  });
+
+  // Suggest modal
+  suggestBtn.addEventListener("click", () =>
+    suggestModal.classList.remove("hidden")
+  );
+  cancelSuggest.addEventListener("click", () =>
+    suggestModal.classList.add("hidden")
+  );
+
+  // Submit form
+  questionForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    suggestModal.classList.add("hidden");
+    successModal.classList.remove("hidden");
+    questionForm.reset();
+  });
+
+  // Close success modal
+  closeSuccess.addEventListener("click", () =>
+    successModal.classList.add("hidden")
+  );
+</script>
