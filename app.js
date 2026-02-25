@@ -22,6 +22,7 @@ const indexRouter = require("./routes/index");
 const authRouter = require("./routes/auth");
 const dashboardRouter = require("./routes/dashboard");
 const authMiddleware = require("./middleware/authMiddleware");
+const transactionRoutes = require("./routes/transactionRoutes");
 
 app.use(authMiddleware);
 
@@ -29,6 +30,7 @@ app.use(authMiddleware);
 app.use("/", indexRouter);
 app.use("/auth", authRouter);
 app.use("/dashboard", dashboardRouter);
+app.use("/transaction", transactionRoutes);
 
 // Jalankan server
 const PORT = process.env.PORT || 3000;

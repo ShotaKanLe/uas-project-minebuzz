@@ -60,13 +60,55 @@
   </div>
 </main>
 
-<!-- Floating Cart Button -->
+<!-- Floating Buttons -->
 <button
   id="cart-btn"
   class="fixed bottom-6 right-6 bg-[#facc15] hover:bg-[#f2b300] text-black font-bold rounded-full w-14 h-14 shadow-[0_0_20px_#facc15] flex items-center justify-center text-xl transition"
 >
   <i class="fa-solid fa-cart-shopping"></i>
 </button>
+
+<!-- Floating Transaction History Button -->
+<button
+  id="transaction-btn"
+  style="margin-left: 20px"
+  class="fixed bottom-6 left-6 bg-[#00ff75] hover:bg-[#00d766] text-black font-bold rounded-full w-14 h-14 shadow-[0_0_20px_#00ff75] flex items-center justify-center text-xl transition"
+>
+  <i class="fa-solid fa-receipt"></i>
+</button>
+
+<!-- Transaction History Modal -->
+<div
+  id="transaction-modal"
+  class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50"
+>
+  <div
+    class="bg-[#151515] p-6 rounded-2xl w-[90%] max-w-2xl border border-[#00ff75]/40 shadow-[0_0_30px_#00ff75] max-h-[80vh] overflow-y-auto"
+  >
+    <h3 class="text-2xl font-bold mb-4 text-[#00ff75]">Transaction History</h3>
+
+    <div id="transaction-loading" class="text-center py-8 hidden">
+      <i class="fa-solid fa-spinner fa-spin text-4xl text-[#00ff75]"></i>
+      <p class="text-gray-400 mt-3">Loading transactions...</p>
+    </div>
+
+    <div id="transaction-items" class="text-gray-300 space-y-4"></div>
+
+    <div id="transaction-empty" class="text-center py-8 text-gray-400 hidden">
+      <i class="fa-solid fa-inbox text-5xl mb-3"></i>
+      <p>No transactions yet</p>
+    </div>
+
+    <div class="flex justify-end mt-6">
+      <button
+        id="close-transaction"
+        class="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-xl transition"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+</div>
 
 <!-- Cart Modal -->
 <div
@@ -151,7 +193,6 @@
   </div>
 </div>
 
-<!-- Script for Cart -->
 <script>
   const cartBtn = document.getElementById("cart-btn");
   const cartModal = document.getElementById("cart-modal");
@@ -162,8 +203,18 @@
   const cartItemsContainer = document.getElementById("cart-items");
   const cartTotal = document.getElementById("cart-total");
 
+  // Transaction History Elements
+  const transactionBtn = document.getElementById("transaction-btn");
+  const transactionModal = document.getElementById("transaction-modal");
+  const closeTransaction = document.getElementById("close-transaction");
+  const transactionItemsContainer =
+    document.getElementById("transaction-items");
+  const transactionLoading = document.getElementById("transaction-loading");
+  const transactionEmpty = document.getElementById("transaction-empty");
+
   let cart = [];
 
+  // Add to Cart Functionality
   document.querySelectorAll(".add-to-cart").forEach((btn) => {
     btn.addEventListener("click", () => {
       const name = btn.dataset.name;
@@ -172,14 +223,29 @@
       if (existing) existing.qty++;
       else cart.push({ name, price, qty: 1 });
       updateCart();
+
+      cartBtn.classList.remove("shake");
+      void cartBtn.offsetWidth;
+      cartBtn.classList.add("shake");
     });
   });
 
+  // Cart Modal
   cartBtn.addEventListener("click", () => cartModal.classList.remove("hidden"));
   closeCart.addEventListener("click", () => cartModal.classList.add("hidden"));
   closeSuccess.addEventListener("click", () =>
     successModal.classList.add("hidden")
   );
+
+  // Transaction History Modal
+  transactionBtn.addEventListener("click", async () => {
+    transactionModal.classList.remove("hidden");
+    await loadTransactionHistory();
+  });
+
+  closeTransaction.addEventListener("click", () => {
+    transactionModal.classList.add("hidden");
+  });
 
   function updateCart() {
     cartItemsContainer.innerHTML = "";
@@ -219,55 +285,219 @@
     updateCart();
   }
 
+  // Checkout with Transaction Recording
   checkoutBtn.addEventListener("click", async () => {
     if (cart.length === 0) return;
 
     const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
-    const response = await fetch("/checkout", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ cart }),
-    });
+    try {
+      const response = await fetch("/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ cart }),
+      });
 
-    const data = await response.json();
+      const data = await response.json();
 
-    if (!data.token) {
-      alert("Failed to create transaction");
-      return;
+      if (!data.token) {
+        alert("Failed to create transaction");
+        return;
+      }
+
+      // Panggil Midtrans popup
+      snap.pay(data.token, {
+        onSuccess: async function (result) {
+          // Kirim data transaksi sukses ke database
+          await saveTransaction({
+            orderId: result.order_id,
+            transactionId: result.transaction_id,
+            status: "success",
+            total: total,
+            items: cart,
+            paymentType: result.payment_type,
+            transactionTime: result.transaction_time,
+          });
+
+          cart = [];
+          updateCart();
+          cartModal.classList.add("hidden");
+          successModal.classList.remove("hidden");
+        },
+        onPending: async function (result) {
+          // Kirim data transaksi pending ke database
+          await saveTransaction({
+            orderId: result.order_id,
+            transactionId: result.transaction_id,
+            status: "pending",
+            total: total,
+            items: cart,
+            paymentType: result.payment_type,
+            transactionTime: result.transaction_time,
+          });
+
+          console.log("pending", result);
+          alert("Payment is pending. Please complete your payment.");
+        },
+        onError: async function (result) {
+          // Kirim data transaksi gagal ke database
+          await saveTransaction({
+            orderId: result.order_id || "FAILED-" + Date.now(),
+            transactionId: result.transaction_id || null,
+            status: "failed",
+            total: total,
+            items: cart,
+            paymentType: result.payment_type || "unknown",
+            transactionTime: new Date().toISOString(),
+            errorMessage: result.status_message || "Payment failed",
+          });
+
+          console.log("error", result);
+          alert("Payment failed. Please try again.");
+        },
+        onClose: function () {
+          console.log("Payment popup closed");
+        },
+      });
+    } catch (error) {
+      console.error("Checkout error:", error);
+      alert("An error occurred during checkout");
     }
-
-    // Panggil Midtrans popup
-    snap.pay(data.token, {
-      onSuccess: function (result) {
-        cart = [];
-        updateCart();
-        cartModal.classList.add("hidden");
-        successModal.classList.remove("hidden");
-      },
-      onPending: function (result) {
-        console.log("pending", result);
-      },
-      onError: function (result) {
-        console.log("error", result);
-      },
-    });
   });
 
-  document.querySelectorAll(".add-to-cart").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const name = btn.dataset.name;
-      const price = parseInt(btn.dataset.price);
-      const existing = cart.find((i) => i.name === name);
-      if (existing) existing.qty++;
-      else cart.push({ name, price, qty: 1 });
-      updateCart();
+  // Save Transaction to Database
+  async function saveTransaction(transactionData) {
+    try {
+      console.log("Saving transaction:", transactionData);
 
-      cartBtn.classList.remove("shake");
-      void cartBtn.offsetWidth; // trik reset animasi
-      cartBtn.classList.add("shake");
-    });
-  });
+      const response = await fetch("/transaction/save", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(transactionData),
+      });
+
+      console.log("Response status:", response.status);
+
+      const result = await response.json();
+      console.log("Response data:", result);
+
+      if (!result.success) {
+        console.error("Failed to save transaction:", result.message);
+        alert("Failed to save transaction: " + result.message);
+      } else {
+        console.log("Transaction saved successfully!");
+      }
+    } catch (error) {
+      console.error("Error saving transaction:", error);
+      alert("Error saving transaction: " + error.message);
+    }
+  }
+
+  // Load Transaction History
+  async function loadTransactionHistory() {
+    transactionLoading.classList.remove("hidden");
+    transactionItemsContainer.innerHTML = "";
+    transactionEmpty.classList.add("hidden");
+
+    try {
+      const response = await fetch("/transaction/history");
+      const result = await response.json();
+
+      transactionLoading.classList.add("hidden");
+
+      if (!result.success || result.data.length === 0) {
+        transactionEmpty.classList.remove("hidden");
+        return;
+      }
+
+      result.data.forEach((transaction) => {
+        const statusColor =
+          {
+            success: "text-[#00ff75]",
+            pending: "text-[#facc15]",
+            failed: "text-red-400",
+          }[transaction.status] || "text-gray-400";
+
+        const statusText =
+          {
+            success: "Success",
+            pending: "Pending",
+            failed: "Failed",
+          }[transaction.status] || transaction.status;
+
+        const transactionCard = document.createElement("div");
+        transactionCard.className =
+          "border border-[#2a2a2a] rounded-xl p-4 hover:border-[#00ff75]/40 transition";
+
+        const itemsList = JSON.parse(transaction.items || "[]")
+          .map((item) => `${item.name} (${item.qty}x)`)
+          .join(", ");
+
+        transactionCard.innerHTML = `
+          <div class="flex justify-between items-start mb-2">
+            <div>
+              <h4 class="font-semibold text-white">${transaction.orderId}</h4>
+            </div>
+            <span class="${statusColor} font-semibold text-sm">${statusText}</span>
+          </div>
+          <p class="text-sm text-gray-400 mb-2">${itemsList}</p>
+          <div class="flex justify-between items-center">
+            <span class="text-sm text-gray-500">${
+              transaction.paymentType || "N/A"
+            }</span>
+            <span class="font-semibold text-[#facc15]">Rp ${parseInt(
+              transaction.total
+            ).toLocaleString()}</span>
+          </div>
+        `;
+
+        transactionItemsContainer.appendChild(transactionCard);
+      });
+    } catch (error) {
+      console.error("Error loading transaction history:", error);
+      transactionLoading.classList.add("hidden");
+      transactionEmpty.classList.remove("hidden");
+    }
+  }
 </script>
+
+<style>
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-5px);
+    }
+    75% {
+      transform: translateX(5px);
+    }
+  }
+
+  .shake {
+    animation: shake 0.3s ease-in-out;
+  }
+
+  #transaction-modal::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  #transaction-modal::-webkit-scrollbar-track {
+    background: #1a1a1a;
+    border-radius: 10px;
+  }
+
+  #transaction-modal::-webkit-scrollbar-thumb {
+    background: #00ff75;
+    border-radius: 10px;
+  }
+
+  #transaction-modal::-webkit-scrollbar-thumb:hover {
+    background: #00d766;
+  }
+</style>
